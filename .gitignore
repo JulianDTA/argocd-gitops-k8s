@@ -1,0 +1,4 @@
+*.log
+.kube/
+kind.exe
+Thumbs.db

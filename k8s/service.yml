@@ -1,0 +1,17 @@
+# Acceso a la aplicación desde fuera del clúster.
+apiVersion: v1
+kind: Service
+metadata:
+  name: webapp
+  labels:
+    app: webapp
+spec:
+  type: NodePort
+  selector:
+    app: webapp               # Pods del Deployment webapp
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80                # puerto del Service dentro del clúster
+      targetPort: 9898        # puerto del contenedor
+      nodePort: 30080         # puerto abierto en cada nodo

@@ -1,0 +1,28 @@
+# Aplicación de Argo CD: vigila la carpeta k8s/ de este repositorio.
+# Está fuera de k8s/ porque se aplica una sola vez, a mano.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: webapp
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/JulianDTA/argocd-gitops-k8s.git
+    targetRevision: main
+    path: k8s
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: gitops-demo
+  syncPolicy:
+    automated:                # Automated Sync
+      prune: true             # borra del clúster lo que se borre de Git
+      selfHeal: true          # revierte los cambios hechos a mano
+    syncOptions:
+      - CreateNamespace=true
+      - RespectIgnoreDifferences=true
+  ignoreDifferences:          # las réplicas las decide el HPA, no Git
+    - group: apps
+      kind: Deployment
+      jsonPointers:
+        - /spec/replicas
