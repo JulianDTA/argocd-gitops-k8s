@@ -23,9 +23,9 @@ spec:
               containerPort: 9898
           env:
             - name: PODINFO_UI_MESSAGE
-              value: "Desplegado con Argo CD - version 1"
+              value: "Desplegado con Argo CD - version 2"
             - name: PODINFO_UI_COLOR
-              value: "#34577c"
+              value: "#1f7a4d"
           resources:
             requests:
               cpu: 100m       # base del cálculo del HPA: 50% = 50m por Pod
