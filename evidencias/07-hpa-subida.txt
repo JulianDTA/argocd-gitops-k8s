@@ -1,0 +1,42 @@
+﻿### HPA: aumento de réplicas con carga
+PS> kubectl -n gitops-demo apply -f scripts/carga.yml
+deployment.apps/carga created
+
+PS> Watch-Hpa 10
+HORA      CPU/OBJETIVO    DESEADAS    LISTAS
+01:15:51  14% / 50%       2           2
+01:16:08  16% / 50%       2           2
+01:16:24  134% / 50%      5           2
+01:16:44  88% / 50%       5           2
+01:17:00  52% / 50%       5           5
+01:17:16  81% / 50%       5           5
+01:17:31  93% / 50%       5           5
+01:17:47  83% / 50%       5           5
+01:18:03  90% / 50%       5           5
+01:18:18  88% / 50%       5           5
+
+PS> kubectl -n gitops-demo get hpa webapp
+NAME     REFERENCE           TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+webapp   Deployment/webapp   cpu: 86%/50%   2         5         5          69m
+
+PS> kubectl -n gitops-demo get pods -l app=webapp -o wide
+NAME                     READY   STATUS    RESTARTS   AGE     IP            NODE                 NOMINATED NODE   READINESS GATES
+webapp-c8fcf6558-27jdc   1/1     Running   0          2m22s   10.244.1.17   cluster-p2-worker2   <none>           <none>
+webapp-c8fcf6558-4x7wd   1/1     Running   0          12m     10.244.2.22   cluster-p2-worker    <none>           <none>
+webapp-c8fcf6558-5vtkw   1/1     Running   0          2m22s   10.244.1.18   cluster-p2-worker2   <none>           <none>
+webapp-c8fcf6558-cppgd   1/1     Running   0          22m     10.244.1.15   cluster-p2-worker2   <none>           <none>
+webapp-c8fcf6558-kh7r6   1/1     Running   0          2m22s   10.244.2.24   cluster-p2-worker    <none>           <none>
+
+PS> kubectl -n gitops-demo top pods
+NAME                     CPU(cores)   MEMORY(bytes)   
+carga-cd7b55874-ccqbl    437m         22Mi            
+webapp-c8fcf6558-27jdc   97m          14Mi            
+webapp-c8fcf6558-4x7wd   85m          12Mi            
+webapp-c8fcf6558-5vtkw   87m          11Mi            
+webapp-c8fcf6558-cppgd   82m          16Mi            
+webapp-c8fcf6558-kh7r6   83m          16Mi
+
+PS> kubectl -n argocd get application webapp
+NAME     SYNC STATUS   HEALTH STATUS
+webapp   Synced        Healthy
+

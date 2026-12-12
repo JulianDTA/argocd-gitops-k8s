@@ -1,0 +1,36 @@
+﻿### HPA: disminución de réplicas sin carga
+PS> kubectl -n gitops-demo delete -f scripts/carga.yml
+deployment.apps "carga" deleted from gitops-demo namespace
+
+PS> Watch-Hpa 30 -Hasta 2
+HORA      CPU/OBJETIVO    DESEADAS    LISTAS
+01:18:35  86% / 50%       5           5
+01:18:50  93% / 50%       5           5
+01:19:06  41% / 50%       5           5
+01:19:21  2% / 50%        5           5
+01:19:36  1% / 50%        5           5
+01:19:52  3% / 50%        5           5
+01:20:09  4% / 50%        2           2
+
+PS> kubectl -n gitops-demo get hpa webapp
+NAME     REFERENCE           TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+webapp   Deployment/webapp   cpu: 4%/50%   2         5         5          71m
+
+PS> kubectl -n gitops-demo get pods -l app=webapp
+NAME                     READY   STATUS        RESTARTS   AGE
+webapp-c8fcf6558-27jdc   1/1     Terminating   0          4m
+webapp-c8fcf6558-4x7wd   1/1     Running       0          14m
+webapp-c8fcf6558-5vtkw   1/1     Terminating   0          4m
+webapp-c8fcf6558-cppgd   1/1     Terminating   0          24m
+webapp-c8fcf6558-kh7r6   1/1     Running       0          4m
+
+PS> kubectl -n gitops-demo get events --field-selector involvedObject.kind=HorizontalPodAutoscaler,reason=SuccessfulRescale --sort-by=.lastTimestamp
+LAST SEEN   TYPE     REASON              OBJECT                           MESSAGE
+22m         Normal   SuccessfulRescale   horizontalpodautoscaler/webapp   New size: 4; reason: cpu resource utilization (percentage of request) above target
+17m         Normal   SuccessfulRescale   horizontalpodautoscaler/webapp   New size: 2; reason: All metrics below target
+14m         Normal   SuccessfulRescale   horizontalpodautoscaler/webapp   New size: 5; reason: cpu resource utilization (percentage of request) above target
+6m1s        Normal   SuccessfulRescale   horizontalpodautoscaler/webapp   New size: 4; reason: All metrics below target
+5m31s       Normal   SuccessfulRescale   horizontalpodautoscaler/webapp   New size: 3; reason: All metrics below target
+4m1s        Normal   SuccessfulRescale   horizontalpodautoscaler/webapp   New size: 5; reason: cpu resource utilization (percentage of request) above target
+8s          Normal   SuccessfulRescale   horizontalpodautoscaler/webapp   New size: 2; reason: All metrics below target
+

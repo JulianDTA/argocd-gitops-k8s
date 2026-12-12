@@ -1,0 +1,50 @@
+﻿### GitOps: un commit en Git se despliega solo
+PS> git show --stat --format='%h %s' HEAD
+e9f2e50 Cambiar mensaje y color de la aplicación (versión 2)
+
+ k8s/deployment.yml | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+PS> git diff HEAD~1 HEAD -- k8s/deployment.yml
+diff --git a/k8s/deployment.yml b/k8s/deployment.yml
+index 0f587a8..f924739 100644
+--- a/k8s/deployment.yml
++++ b/k8s/deployment.yml
+@@ -23,9 +23,9 @@ spec:
+               containerPort: 9898
+           env:
+             - name: PODINFO_UI_MESSAGE
+-              value: "Desplegado con Argo CD - version 1"
++              value: "Desplegado con Argo CD - version 2"
+             - name: PODINFO_UI_COLOR
+-              value: "#34577c"
++              value: "#1f7a4d"
+           resources:
+             requests:
+               cpu: 100m       # base del cálculo del HPA: 50% = 50m por Pod
+
+PS> git push origin main
+
+
+PS> Watch-Sync
+HORA      REVISION  SYNC       SALUD        MENSAJE DE LA APP
+00:54:36  6e3e732   Synced     Healthy      Desplegado con Argo CD - version 1
+00:54:52  6e3e732   Synced     Healthy      Desplegado con Argo CD - version 1
+00:55:07  6e3e732   Synced     Healthy      Desplegado con Argo CD - version 1
+00:55:22  6e3e732   Synced     Healthy      Desplegado con Argo CD - version 1
+00:55:38  6e3e732   Synced     Healthy      Desplegado con Argo CD - version 1
+00:55:53  6e3e732   Synced     Healthy      Desplegado con Argo CD - version 1
+00:56:09  e9f2e50   Synced     Progressing  Desplegado con Argo CD - version 2
+00:56:24  e9f2e50   Synced     Progressing  Desplegado con Argo CD - version 2
+00:56:40  e9f2e50   Synced     Progressing  Desplegado con Argo CD - version 2
+00:56:55  e9f2e50   Synced     Healthy      Desplegado con Argo CD - version 2
+
+PS> kubectl -n gitops-demo get replicaset,pods
+NAME                                DESIRED   CURRENT   READY   AGE
+replicaset.apps/webapp-5f86465bf5   0         0         0       48m
+replicaset.apps/webapp-c8fcf6558    2         2         2       58s
+
+NAME                         READY   STATUS    RESTARTS   AGE
+pod/webapp-c8fcf6558-548c5   1/1     Running   0          58s
+pod/webapp-c8fcf6558-cppgd   1/1     Running   0          54s
+

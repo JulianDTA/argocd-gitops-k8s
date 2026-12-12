@@ -1,0 +1,27 @@
+﻿### Estado final
+PS> kubectl -n argocd get application webapp
+NAME     SYNC STATUS   HEALTH STATUS
+webapp   Synced        Healthy
+
+PS> kubectl -n gitops-demo get all
+NAME                         READY   STATUS    RESTARTS   AGE
+pod/webapp-c8fcf6558-4x7wd   1/1     Running   0          16m
+pod/webapp-c8fcf6558-kh7r6   1/1     Running   0          6m15s
+
+NAME             TYPE       CLUSTER-IP     EXTERNAL-IP   PORT(S)        AGE
+service/webapp   NodePort   10.96.117.35   <none>        80:30080/TCP   73m
+
+NAME                     READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/webapp   2/2     2            2           73m
+
+NAME                                DESIRED   CURRENT   READY   AGE
+replicaset.apps/webapp-5f86465bf5   0         0         0       73m
+replicaset.apps/webapp-c8fcf6558    2         2         2       26m
+
+NAME                                         REFERENCE           TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/webapp   Deployment/webapp   cpu: 45%/50%   2         5         2          73m
+
+PS> kubectl -n argocd get application webapp -o jsonpath='{range .status.history[*]}{.id}{\"  \"}{.revision}{\"  \"}{.deployedAt}{\"\n\"}{end}'
+0  6e3e7320277b9a768610b72b9c42dac81b064ea7  2026-12-12T05:08:52Z
+1  e9f2e50b0ef5a87e904c752f5eef8a8b20c1bed5  2026-12-12T05:55:58Z
+

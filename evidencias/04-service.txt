@@ -1,0 +1,25 @@
+﻿### Service NodePort y acceso a la aplicación
+PS> kubectl -n gitops-demo get service webapp -o wide
+NAME     TYPE       CLUSTER-IP     EXTERNAL-IP   PORT(S)        AGE   SELECTOR
+webapp   NodePort   10.96.117.35   <none>        80:30080/TCP   73m   app=webapp
+
+PS> kubectl -n gitops-demo get endpointslices -l kubernetes.io/service-name=webapp
+NAME           ADDRESSTYPE   PORTS   ENDPOINTS                 AGE
+webapp-zp5hf   IPv4          9898    10.244.2.22,10.244.2.24   72m
+
+PS> curl.exe -s -w '\nHTTP %{http_code}\n' http://localhost:30080/
+{
+  "hostname": "webapp-c8fcf6558-kh7r6",
+  "version": "7.0.0",
+  "revision": "8f30e3ad3bf6e7b49dff35cf5e00bc0fa83233a0",
+  "color": "#1f7a4d",
+  "logo": "/ui/cuddle_clap.gif",
+  "message": "Desplegado con Argo CD - version 2",
+  "goos": "linux",
+  "goarch": "amd64",
+  "runtime": "go1.27.4",
+  "num_goroutine": "6",
+  "num_cpu": "12"
+}
+HTTP 200
+

@@ -1,0 +1,29 @@
+# Generador de carga temporal para probar el HPA. No lo gestiona Argo CD:
+# se crea y se borra a mano (está fuera de k8s/).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: carga
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: carga
+  template:
+    metadata:
+      labels:
+        app: carga
+    spec:
+      terminationGracePeriodSeconds: 1
+      containers:
+        - name: fortio
+          image: fortio/fortio:1.69.5
+          # 8 conexiones, sin keep-alive para que el Service reparta entre todos los Pods
+          args: ["load", "-qps", "800", "-c", "8", "-t", "0", "-keepalive=false", "-quiet", "http://webapp/"]
+          resources:
+            requests:
+              cpu: 50m
+              memory: 32Mi
+            limits:
+              cpu: 500m       # evita saturar el equipo
+              memory: 128Mi

@@ -1,0 +1,24 @@
+﻿### Clúster, Metrics Server y Argo CD
+PS> kubectl get nodes
+NAME                       STATUS   ROLES           AGE   VERSION
+cluster-p2-control-plane   Ready    control-plane   33h   v1.37.0
+cluster-p2-worker          Ready    <none>          33h   v1.37.0
+cluster-p2-worker2         Ready    <none>          33h   v1.37.0
+
+PS> kubectl -n kube-system get deployment metrics-server
+NAME             READY   UP-TO-DATE   AVAILABLE   AGE
+metrics-server   1/1     1            1           80m
+
+PS> kubectl top nodes
+NAME                       CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
+cluster-p2-control-plane   574m         4%       1148Mi          32%         
+cluster-p2-worker          320m         2%       630Mi           17%         
+cluster-p2-worker2         237m         1%       586Mi           16%
+
+PS> kubectl -n argocd get pods
+NAME                                  READY   STATUS    RESTARTS      AGE
+argocd-application-controller-0       1/1     Running   0             80m
+argocd-redis-8474ffdcc4-rjb2q         1/1     Running   0             80m
+argocd-repo-server-5cd4659976-gb9c5   1/1     Running   4 (31m ago)   80m
+argocd-server-7cff76bf-4nkf8          1/1     Running   6 (14m ago)   80m
+

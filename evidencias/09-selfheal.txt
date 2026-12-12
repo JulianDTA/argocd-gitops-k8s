@@ -1,0 +1,19 @@
+﻿### Self-heal: Argo CD revierte un cambio hecho a mano
+PS> kubectl -n gitops-demo patch service webapp --type merge -p '{\"spec\":{\"type\":\"ClusterIP\"}}'
+service/webapp patched
+
+PS> kubectl -n gitops-demo get service webapp
+NAME     TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)   AGE
+webapp   ClusterIP   10.96.117.35   <none>        80/TCP    73m
+
+PS> Start-Sleep 20
+
+
+PS> kubectl -n gitops-demo get service webapp
+NAME     TYPE       CLUSTER-IP     EXTERNAL-IP   PORT(S)        AGE
+webapp   NodePort   10.96.117.35   <none>        80:30080/TCP   73m
+
+PS> kubectl -n argocd get application webapp
+NAME     SYNC STATUS   HEALTH STATUS
+webapp   Synced        Healthy
+

@@ -1,0 +1,15 @@
+﻿### Aplicación de Argo CD con sincronización automática
+PS> kubectl -n argocd get application webapp
+NAME     SYNC STATUS   HEALTH STATUS
+webapp   Synced        Healthy
+
+PS> kubectl -n argocd get application webapp -o jsonpath='{.spec.source}'
+{"path":"k8s","repoURL":"https://github.com/JulianDTA/argocd-gitops-k8s.git","targetRevision":"main"}
+
+PS> kubectl -n argocd get application webapp -o jsonpath='{.spec.syncPolicy}'
+{"automated":{"prune":true,"selfHeal":true},"syncOptions":["CreateNamespace=true","RespectIgnoreDifferences=true"]}
+
+PS> kubectl -n argocd get application webapp -o 'custom-columns=REVISION:.status.sync.revision,OPERACION:.status.operationState.phase,AUTOMATICA:.status.operationState.operation.initiatedBy.automated'
+REVISION                                   OPERACION   AUTOMATICA
+e9f2e50b0ef5a87e904c752f5eef8a8b20c1bed5   Succeeded   true
+
